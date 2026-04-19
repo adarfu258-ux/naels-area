@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAEL'S AREA | Premium Intelligence Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Space+Grotesk:wght@300;700&display=swap');
+
+        :root {
+            --primary: #ffffff;
+            --bg-dark: #000000;
+            --glass: rgba(255, 255, 255, 0.02);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: #fff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            user-select: none;
+        }
+
+        /* --- DEEP SPACE BACKGROUND ANIMATION --- */
+        .space-container {
+            position: fixed;
+            inset: 0;
+            z-index: -10;
+            background: radial-gradient(circle at center, #0a0a0a 0%, #000 100%);
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .comet {
+            position: absolute;
+            width: 2px;
+            height: 150px;
+            background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.8));
+            transform: rotate(-45deg);
+            pointer-events: none;
+            filter: drop-shadow(0 0 10px white);
+        }
+
+        /* --- UI ELEMENTS --- */
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--border);
+            border-radius: 1.5rem;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .dashboard-view {
+            display: none;
+            animation: slideUp 0.6s ease-out forwards;
+        }
+        .dashboard-view.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Video Wrapper & Welcome Text */
+        .video-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 2.5rem;
+            border: 1px solid var(--border);
+        }
+        .video-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: contrast(1.1) brightness(0.7);
+        }
+
+        /* Pro Table Styling */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 1.25rem;
+            background: rgba(255,255,255,0.01);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .pro-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .pro-table th {
+            padding: 1.5rem;
+            text-align: left;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: rgba(255,255,255,0.3);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .pro-table tr {
+            transition: all 0.3s;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+        }
+        .pro-table tr:hover {
+            background: rgba(255,255,255,0.05);
+            box-shadow: inset 4px 0 0 white;
+        }
+        .pro-table td {
+            padding: 1.5rem;
+            font-size: 12px;
+        }
+
+        /* Navigation */
+        .nav-trigger {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .nav-trigger span { height: 2px; background: white; transition: 0.4s; }
+        .nav-trigger span:nth-child(1) { width: 30px; }
+        .nav-trigger span:nth-child(2) { width: 18px; }
+        .nav-trigger.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+        .nav-trigger.open span:nth-child(2) { opacity: 0; }
+        .nav-trigger.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); width: 30px; }
+
+        .full-nav {
+            position: fixed;
+            top: 6rem;
+            right: 2rem;
+            width: 220px;
+            background: rgba(0,0,0,0.95);
+            border: 1px solid var(--border);
+            border-radius: 1.5rem;
+            z-index: 999;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .full-nav.open { display: flex; animation: animate__fadeInRight 0.3s; }
+        .full-nav-btn {
+            padding: 1.2rem 1.5rem;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: #666;
+            transition: 0.3s;
+        }
+        .full-nav-btn.active, .full-nav-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+
+        .copyright-mini {
+            margin-top: 4rem;
+            padding: 2rem 0;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            text-align: center;
+            opacity: 0.25;
+            font-size: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5em;
+            font-weight: 900;
+        }
+    </style>
+</head>
+<body onclick="playExperience()">
+
+    <audio id="bgMusic" loop src="https://www.image2url.com/r2/default/audio/1776532684566-ab61d2c9-5bb8-42c7-96f2-88625398489c.mp3"></audio>
+
+    <div class="space-container" id="space-bg"></div>
+
+    <header class="fixed top-0 left-0 w-full p-8 z-[100] flex justify-between items-center pointer-events-none">
+        <div class="flex items-center gap-4 pointer-events-auto">
+            <div class="w-[2px] h-8 bg-white shadow-[0_0_15px_rgba(255,255,255,0.5)]"></div>
+            <span class="text-white font-black tracking-[0.6em] text-xl uppercase italic">NAEL'S AREA</span>
+        </div>
+    </header>
+
+    <div class="nav-trigger" id="navIcon" onclick="toggleFullNav()">
+        <span></span><span></span><span></span>
+    </div>
+
+    <nav class="full-nav" id="fullNavMenu">
+        <button onclick="router('home')" id="nav-home" class="full-nav-btn active">Home</button>
+        <button onclick="router('category')" id="nav-category" class="full-nav-btn">Category</button>
+        <button onclick="router('center')" id="nav-center" class="full-nav-btn">Help Center</button>
+    </nav>
+
+    <main class="pt-32 pb-24 px-6 max-w-6xl mx-auto relative z-10">
+
+        <div id="db-home" class="dashboard-view active space-y-16">
+            <div class="video-wrapper aspect-[16/9] md:aspect-[21/9]">
+                <video autoplay muted loop playsinline id="heroVideo">
+                    <source src="https://gangalink.vercel.app/i/lsz5fkse.mp4" type="video/mp4">
+                </video>
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+                <div class="absolute inset-0 flex flex-col justify-center items-center text-center p-6">
+                    <h2 class="text-6xl md:text-8xl font-black italic tracking-tighter uppercase animate__animated animate__fadeIn">NAEL'S AREA</h2>
+                    <div class="mt-6 space-y-2 animate__animated animate__fadeInUp animate__delay-1s">
+                        <p class="text-[10px] md:text-xs font-bold uppercase tracking-[0.8em] text-white/60">Welcome to the Nael's area of Intelligence</p>
+                        <p class="text-[9px] text-white/30 uppercase tracking-[0.4em]">"Where complex logic meets seamless digital architecture"</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass-panel p-10 border-l-2 border-l-white/20">
+                    <h4 class="text-xs font-black uppercase tracking-widest mb-4">Core Status</h4>
+                    <p class="text-[10px] text-gray-500 uppercase leading-relaxed">System operational. All neural nodes reporting stable connection. Latency: 4ms.</p>
+                </div>
+                <div class="glass-panel p-10 border-l-2 border-l-white/20">
+                    <h4 class="text-xs font-black uppercase tracking-widest mb-4">Encryption</h4>
+                    <p class="text-[10px] text-gray-500 uppercase leading-relaxed">Ghost-protocol active. End-to-end RSA-4096 tunnels established for data transit.</p>
+                </div>
+                <div class="glass-panel p-10 border-l-2 border-l-white/20">
+                    <h4 class="text-xs font-black uppercase tracking-widest mb-4">Uptime</h4>
+                    <p class="text-[10px] text-gray-500 uppercase leading-relaxed">Global clusters synchronized. 99.9% availability across all distributed instances.</p>
+                </div>
+            </div>
+
+            <div class="copyright-mini">© 2026 NAEL'S AREA • SYSTEM ARCHITECT</div>
+        </div>
+
+        <div id="db-category" class="dashboard-view">
+            <div class="text-center mb-16">
+                <h2 class="text-5xl font-black italic uppercase">Sector <span class="text-white/30">Select</span></h2>
+                <p class="text-[10px] text-white/20 tracking-[1em] uppercase mt-4">Determine destination node</p>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <button onclick="router('group')" class="glass-panel p-12 flex flex-col items-center gap-6 group hover:bg-white/5">
+                    <i class="fa-solid fa-circle-nodes text-3xl group-hover:scale-110 transition-all"></i>
+                    <span class="text-[10px] font-bold uppercase tracking-widest">Group</span>
+                </button>
+                <button onclick="router('store')" class="glass-panel p-12 flex flex-col items-center gap-6 group hover:bg-white/5">
+                    <i class="fa-solid fa-vault text-3xl group-hover:scale-110 transition-all"></i>
+                    <span class="text-[10px] font-bold uppercase tracking-widest">Store</span>
+                </button>
+                <button onclick="router('data')" class="glass-panel p-12 flex flex-col items-center gap-6 group hover:bg-white/5">
+                    <i class="fa-solid fa-database text-3xl group-hover:scale-110 transition-all"></i>
+                    <span class="text-[10px] font-bold uppercase tracking-widest">Data</span>
+                </button>
+                <button onclick="router('user')" class="glass-panel p-12 flex flex-col items-center gap-6 group hover:bg-white/5">
+                    <i class="fa-solid fa-fingerprint text-3xl group-hover:scale-110 transition-all"></i>
+                    <span class="text-[10px] font-bold uppercase tracking-widest">Total Users</span>
+                </button>
+            </div>
+            <div class="copyright-mini">© 2026 NAEL'S AREA • SECTOR ACCESS GRANTED</div>
+        </div>
+
+        <div id="db-group" class="dashboard-view">
+            <div class="glass-panel p-10">
+                <button onclick="router('category')" class="text-[10px] font-bold text-white/30 mb-8 uppercase hover:text-white transition flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-left"></i> Main Nodes
+                </button>
+                <h2 class="text-4xl font-black italic uppercase mb-12">Network <span class="text-white/30">Intelligence</span></h2>
+                
+                <div class="grid md:grid-cols-3 gap-10">
+                    <div class="glass-panel overflow-hidden group">
+                        <img src="https://gangalink.vercel.app/i/flw3ycgo.jpg" class="w-full h-56 object-cover grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700">
+                        <div class="p-8 space-y-4">
+                            <h4 class="font-black italic uppercase tracking-wider text-xl">NAEMOND</h4>
+                            <p class="text-[10px] text-gray-500 uppercase">Developer area and programmer meeting.</p>
+                            <a href="https://t.me/naemondd" class="block w-full py-4 bg-white text-black text-center text-[10px] font-black uppercase tracking-widest hover:bg-transparent hover:text-white border border-white transition-all">Join the Group</a>
+                        </div>
+                    </div>
+                    <div class="glass-panel overflow-hidden group">
+                        <img src="https://gangalink.vercel.app/i/zaixul50.jpg" class="w-full h-56 object-cover grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700">
+                        <div class="p-8 space-y-4">
+                            <h4 class="font-black italic uppercase tracking-wider text-xl">AESTRONOUT</h4>
+                            <p class="text-[10px] text-gray-500 uppercase">Free area to find friends and girlfriends.</p>
+                            <a href="https://t.me/+xcauD_gkF6MzOGM1" class="block w-full py-4 bg-white text-black text-center text-[10px] font-black uppercase tracking-widest hover:bg-transparent hover:text-white border border-white transition-all">Join the Group</a>
+                        </div>
+                    </div>
+                    <div class="glass-panel overflow-hidden group">
+                        <img src="https://gangalink.vercel.app/i/urx3xtau.jpg" class="w-full h-56 object-cover grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700">
+                        <div class="p-8 space-y-4">
+                            <h4 class="font-black italic uppercase tracking-wider text-xl">BLACK DEVIL</h4>
+                            <p class="text-[10px] text-gray-500 uppercase">Mutualan telegram and the bored.</p>
+                            <a href="https://t.me/TheBblackkDevill" class="block w-full py-4 bg-white text-black text-center text-[10px] font-black uppercase tracking-widest hover:bg-transparent hover:text-white border border-white transition-all">Join the Group</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="copyright-mini">© 2026 NAEL'S AREA • NETWORK ARCHIVE</div>
+            </div>
+        </div>
+
+        <div id="db-store" class="dashboard-view">
+            <div class="glass-panel p-10">
+                <button onclick="router('category')" class="text-[10px] font-bold text-white/30 mb-8 uppercase hover:text-white transition flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-left"></i> Main Nodes
+                </button>
+                <h2 class="text-4xl font-black italic uppercase text-center mb-16">Digital <span class="text-white/30">Asset Store</span></h2>
+                <div class="grid md:grid-cols-3 gap-8 items-end">
+                    <div class="glass-panel p-12 text-center space-y-6">
+                        <span class="text-[10px] font-bold text-white/20 uppercase tracking-[0.4em]">Cloud VPS</span>
+                        <h4 class="text-5xl font-black italic">5K</h4>
+                        <a href="https://t.me/anaklowh" class="block py-4 border border-white/10 text-[10px] font-black uppercase tracking-widest hover:bg-white hover:text-black transition-all">Aquire Node</a>
+                    </div>
+                    <div class="glass-panel p-16 text-center bg-white/5 border-white/40 transform scale-110 shadow-2xl space-y-8">
+                        <div class="text-[10px] font-black uppercase px-4 py-1 bg-white text-black inline-block mx-auto">Most Popular</div>
+                        <h4 class="text-6xl font-black italic">15K</h4>
+                        <p class="text-[10px] text-white/60 uppercase">Custom Script Logic</p>
+                        <a href="https://t.me/anaklowh" class="block py-5 bg-white text-black text-[11px] font-black uppercase tracking-widest hover:bg-transparent hover:text-white border border-white transition-all">Aquire Now</a>
+                    </div>
+                    <div class="glass-panel p-12 text-center space-y-6">
+                        <span class="text-[10px] font-bold text-white/20 uppercase tracking-[0.4em]">Web Matrix</span>
+                        <h4 class="text-5xl font-black italic">50K</h4>
+                        <a href="https://t.me/anaklowh" class="block py-4 border border-white/10 text-[10px] font-black uppercase tracking-widest hover:bg-white hover:text-black transition-all">Aquire Node</a>
+                    </div>
+                </div>
+                <div class="copyright-mini">© 2026 NAEL'S AREA • SECURE TRANSACTIONS</div>
+            </div>
+        </div>
+
+        <div id="db-data" class="dashboard-view">
+            <div class="glass-panel p-10">
+                <button onclick="router('category')" class="text-[10px] font-bold text-white/30 mb-8 uppercase hover:text-white transition flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-left"></i> Main Nodes
+                </button>
+                <h2 class="text-3xl font-black italic uppercase mb-12">Encrypted <span class="text-white/30">Vault Inventory</span></h2>
+                
+                <div class="table-container">
+                    <table class="pro-table">
+                        <thead>
+                            <tr>
+                                <th>Cluster Identification</th>
+                                <th>Encoding</th>
+                                <th>Data Size</th>
+                                <th>Sync Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="font-bold tracking-wider uppercase">Main_Core_Architecture.sys</td>
+                                <td class="font-mono text-white/40">SHA-512/PRO</td>
+                                <td class="font-mono">1.24 GB</td>
+                                <td><span class="px-3 py-1 bg-white/10 border border-white/20 text-[9px] font-black uppercase">Verified</span></td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold tracking-wider uppercase">User_Neural_Links_Nael's</td>
+                                <td class="font-mono text-white/40">AES-256/GCM</td>
+                                <td class="font-mono">842.0 MB</td>
+                                <td><span class="px-3 py-1 bg-white/10 border border-white/20 text-[9px] font-black uppercase">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold tracking-wider uppercase">Security_Gateway_RSA.key</td>
+                                <td class="font-mono text-white/40">RSA-4096/OAEP</td>
+                                <td class="font-mono">4.1 KB</td>
+                                <td><span class="px-3 py-1 bg-white/10 border border-white/20 text-[9px] font-black uppercase">Secured</span></td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold tracking-wider uppercase">Log_History_2026_Final</td>
+                                <td class="font-mono text-white/40">UTF-8/ZLIB</td>
+                                <td class="font-mono">14.9 MB</td>
+                                <td><span class="px-3 py-1 bg-white/10 border border-white/20 text-[9px] font-black uppercase">Archived</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="copyright-mini">© 2026 NAEL'S AREA • DATA INTEGRITY VERIFIED</div>
+            </div>
+        </div>
+
+        <div id="db-user" class="dashboard-view">
+            <div class="glass-panel p-24 text-center relative overflow-hidden">
+                <button onclick="router('category')" class="text-[10px] font-bold text-white/30 mb-12 uppercase hover:text-white transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-chevron-left"></i> Main Nodes
+                </button>
+                <div class="space-y-6">
+                    <h4 class="text-[11px] font-black uppercase tracking-[2em] text-white/10">Global User Sync</h4>
+                    <h2 class="text-9xl font-black italic tracking-tighter">992<span class="text-white/20">+</span></h2>
+                    <p class="text-[10px] text-gray-500 uppercase tracking-[0.5em] font-bold">Authenticated Biological Identities</p>
+                </div>
+                <div class="copyright-mini">© 2026 NAEL'S AREA • REAL-TIME METRICS</div>
+            </div>
+        </div>
+
+        <div id="db-center" class="dashboard-view">
+            <div class="glass-panel p-24 text-center space-y-12 group">
+                <div class="w-24 h-24 rounded-full border border-white/10 mx-auto flex items-center justify-center group-hover:scale-110 group-hover:border-white transition-all duration-700">
+                    <i class="fa-solid fa-satellite-dish text-4xl"></i>
+                </div>
+                <div class="space-y-4">
+                    <h2 class="text-5xl font-black uppercase italic tracking-tighter">Help <span class="text-white/30">Enter</span></h2>
+                    <p class="text-[10px] text-white/40 tracking-[0.6em] uppercase">Contact the owner to join us or buy your needs</p> 
+                </div>
+                <a href="https://t.me/anaklowh" class="px-16 py-6 bg-white text-black font-black text-[12px] uppercase tracking-[0.4em] inline-block hover:bg-black hover:text-white border border-white transition-all">Contact The Owner </a>
+                <div class="copyright-mini">© 2026 NAEL'S AREA • SECURE CHANNEL</div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function createSpace() {
+            const container = document.getElementById('space-bg');
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 2 + 0.5;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                container.appendChild(star);
+            }
+        }
+
+        function launchComet() {
+            const container = document.getElementById('space-bg');
+            const comet = document.createElement('div');
+            comet.className = 'comet';
+            comet.style.left = (Math.random() * window.innerWidth + 200) + 'px';
+            comet.style.top = '-150px';
+            container.appendChild(comet);
+
+            const anim = comet.animate([
+                { transform: 'translate(0, 0) rotate(-45deg)', opacity: 1 },
+                { transform: 'translate(-1000px, 1000px) rotate(-45deg)', opacity: 0 }
+            ], { duration: 1200, easing: 'linear' });
+
+            anim.onfinish = () => comet.remove();
+        }
+
+        setInterval(launchComet, 5000);
+
+        let musicInited = false;
+        function playExperience() {
+            if (!musicInited) {
+                const music = document.getElementById('bgMusic');
+                music.volume = 0.2;
+                music.play().catch(() => {});
+                musicInited = true;
+            }
+        }
+
+        function router(id) {
+            document.querySelectorAll('.dashboard-view').forEach(v => v.classList.remove('active'));
+            const target = document.getElementById('db-' + id);
+            if(target) target.classList.add('active');
+
+            document.querySelectorAll('.full-nav-btn').forEach(b => b.classList.remove('active'));
+            const activeBtn = document.getElementById('nav-' + id);
+            if(activeBtn) activeBtn.classList.add('active');
+
+            document.getElementById('fullNavMenu').classList.remove('open');
+            document.getElementById('navIcon').classList.remove('open');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleFullNav() {
+            document.getElementById('fullNavMenu').classList.toggle('open');
+            document.getElementById('navIcon').classList.toggle('open');
+        }
+
+        window.onload = () => {
+            createSpace();
+            const video = document.getElementById('heroVideo');
+            video.play().catch(() => {});
+        };
+    </script>
+</body>
+</html>
